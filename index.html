@@ -399,13 +399,14 @@ function chunks(t){
   if(cur)out.push(cur);
   return out.flatMap(c=>c.length>140?c.match(/.{1,140}/gs):[c]);
 }
+const unent=t=>{const e=document.createElement('textarea');e.innerHTML=String(t??'');return e.value}; // &#39; 같은 기호를 원래 글자로
 async function trMM(t,s,d){
   const em=st.get('email','');
   const res=await Promise.all(chunks(t).map(async c=>{ // 긴 문장은 조각을 동시에 번역
     const r=await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(c)}&langpair=${s}|${d}${em?'&de='+encodeURIComponent(em):''}`,{signal:AbortSignal.timeout?AbortSignal.timeout(8000):undefined});
     const j=await r.json();
     if(j.quotaFinished||String(j.responseStatus)!=='200')throw new Error('quota');
-    return j.responseData.translatedText;
+    return unent(j.responseData.translatedText);
   }));
   return res.join(' ');
 }
